@@ -6,19 +6,24 @@ signal encountered
 @export var step_distance: float = 16.0      # pixels walked between encounter rolls
 @export var encounter_chance: float = 0.1    # chance per roll
 
-const COLS: int = 6
-const WALK_FPS: float = 10.0
-const IDLE_FPS: float = 4.0
-const IDLE_ROWS := {"down": 0, "side": 1, "up": 2}
-const WALK_ROWS := {"down": 3, "side": 4, "up": 5}
-
-@onready var sprite: Sprite2D = $Sprite2D
 
 var can_move: bool = true
 var _grass_count: int = 0
 var _distance_since_roll: float = 0.0
 var _facing: String = "down"
 var _anim_time: float = 0.0
+
+const COLS: int = 6
+const WALK_FPS: float = 10.0
+const IDLE_FPS: float = 4.0
+const IDLE_ROWS := {"down": 0, "side": 1, "up": 2}
+const WALK_ROWS := {"down": 3, "side": 4, "up": 5}
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+
+
+func _ready():
+	$Camera2D.zoom = Vector2(3,3)
 
 func enter_grass() -> void:
 	_grass_count += 1
@@ -35,6 +40,7 @@ func _physics_process(delta: float) -> void:
 	velocity = dir * speed
 	move_and_slide()
 	_update_animation(dir, delta)
+
 
 	if _grass_count > 0 and dir != Vector2.ZERO:
 		_distance_since_roll += get_real_velocity().length() * delta
