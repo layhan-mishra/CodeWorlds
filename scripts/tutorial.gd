@@ -90,13 +90,15 @@ func _go_to(step: Step) -> void:
 			_last_pos = _player.global_position
 			_show_guide("Use the ARROW KEYS to walk around. Give it a try!")
 		Step.GRASS:
-			_grass_marker.visible = true
+			if _grass_marker:
+				_grass_marker.visible = true
 			if "encounter_chance" in _player:
 				_player.encounter_chance = 1.0   # guarantee an encounter on the first grass step
 			_show_guide("Nice! CodeMals hide in TALL GRASS. Follow the yellow arrow and walk into the grass patch.")
 		Step.ENCOUNTER:
 			_player.can_move = false
-			_grass_marker.visible = false
+			if _grass_marker:
+				_grass_marker.visible = false
 			if "encounter_chance" in _player:
 				_player.encounter_chance = 0.0
 			_show_guide("A wild CodeMal appeared! To catch it, pick the right answer to its coding question. This one's practice, so you can try again if you miss.", "Let's go")
@@ -146,7 +148,8 @@ func _finish() -> void:
 		_player.encounter_chance = _saved_encounter_chance
 	_player.can_move = true
 	_ui.queue_free()
-	_grass_marker.queue_free()
+	if _grass_marker:
+		_grass_marker.queue_free()
 	tutorial_finished.emit()
 
 
@@ -178,6 +181,7 @@ func _show_question(question: Dictionary, title: String) -> void:
 	_q_code_panel.visible = not code.is_empty()
 
 	for b in _choice_buttons:
+		_choices_box.remove_child(b)
 		b.queue_free()
 	_choice_buttons.clear()
 	for i in question["choices"].size():
@@ -192,7 +196,8 @@ func _show_question(question: Dictionary, title: String) -> void:
 	_feedback_label.text = ""
 	_q_continue.visible = false
 	_question_screen.visible = true
-	_choice_buttons[0].grab_focus()
+	if not _choice_buttons.is_empty():
+		_choice_buttons[0].grab_focus()
 
 
 func _hide_question() -> void:
@@ -325,8 +330,8 @@ func _build_question_screen() -> void:
 
 	_choices_box = GridContainer.new()
 	_choices_box.columns = 2
-	_choices_box.add_theme_constant_override("h_seperation", 6)
-	_choices_box.add_theme_constant_override("v.seperation", 6)
+	_choices_box.add_theme_constant_override("h_separation", 6)
+	_choices_box.add_theme_constant_override("v_separation", 6)
 	box.add_child(_choices_box)
 
 	_feedback_label = Label.new()
@@ -343,6 +348,9 @@ func _build_question_screen() -> void:
 ## Bouncing arrow just below the tall grass patch, pointing up into it.
 ## (The player spawns below the patch, so this keeps the arrow on-screen.)
 func _build_grass_marker() -> void:
+	var marker_pos := _get_grass_marker_position()
+	if not marker_pos.is_finite():
+		return
 	_grass_marker = Node2D.new()
 	_grass_marker.visible = false
 	_grass_marker.z_index = 10
@@ -351,14 +359,23 @@ func _build_grass_marker() -> void:
 	arrow.color = Color(1.0, 0.9, 0.3)
 	_grass_marker.add_child(arrow)
 	_world.add_child(_grass_marker)
+	_grass_marker.global_position = marker_pos
 
-	var grass_rect := _world.get_node_or_null("TallGrass/ColorRect") as Control
-	if grass_rect:
-		var r := grass_rect.get_global_rect()
-		_grass_marker.global_position = Vector2(r.get_center().x, r.end.y + 8)
 	var tween := _grass_marker.create_tween().set_loops()
 	tween.tween_property(arrow, "position:y", -4.0, 0.4).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(arrow, "position:y", 0.0, 0.4).set_trans(Tween.TRANS_SINE)
+
+
+func _get_grass_marker_position() -> Vector2:
+	var grass_rect := _world.get_node_or_null("TallGrass/ColorRect") as Control
+	if grass_rect:
+		var r := grass_rect.get_global_rect()
+		return Vector2(r.get_center().x, r.end.y + 8)
+	var col := _world.get_node_or_null("TallGrass/CollisionShape2D") as CollisionShape2D
+	if col and col.shape:
+		var r := col.shape.get_rect()
+		return col.global_position + Vector2(r.get_center().x, r.end.y + 8)
+	return Vector2(INF, INF)
 
 
 func _make_box_style(bg: Color, border: Color) -> StyleBoxFlat:
