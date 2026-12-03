@@ -1,5 +1,7 @@
 extends Control
 
+const SAVE_PATH := "user://settings.cfg"
+
 # ponytail: minimal single-scene menu; toggles panel visibility without scene router overhead
 @onready var main_box: VBoxContainer = $CenterContainer/MainBox
 @onready var options_box: VBoxContainer = $CenterContainer/OptionsBox
@@ -66,7 +68,14 @@ func _update_volume_label(val: float) -> void:
 	volume_label.text = "%d%%" % int(round(val * 100))
 
 func _on_start_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/world.tscn")
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)  # fine if the file doesn't exist yet
+	if cfg.get_value("progress", "tutorial_done", false):
+		get_tree().change_scene_to_file("res://scenes/world.tscn")
+	else:
+		cfg.set_value("progress", "tutorial_done", true)
+		cfg.save(SAVE_PATH)
+		get_tree().change_scene_to_file("res://scenes/tutorial.tscn")
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
