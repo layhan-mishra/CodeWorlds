@@ -10,7 +10,7 @@ signal tutorial_finished
 
 const WORLD_SCENE: PackedScene = preload("res://scenes/world.tscn")
 const MOVE_DISTANCE_GOAL: float = 64.0   # pixels the player must walk in the Move step
-const TUTORIAL_CODIMAL: String = "Nullbat"
+const TUTORIAL_CODIMAL: String = "Pikisow"
 
 enum Step { WELCOME, MOVE, GRASS, ENCOUNTER, PRACTICE_1, EXPLAIN, PRACTICE_2, DONE, FINISHED }
 
@@ -107,7 +107,7 @@ func _go_to(step: Step) -> void:
 			_show_question(QuestionBank.TUTORIAL[0], "A wild %s appeared!" % TUTORIAL_CODIMAL)
 		Step.EXPLAIN:
 			_hide_question()
-			_show_guide("Heads up: in real battles you only get ONE try. A wrong answer lets the CodeMal escape! Here's one more practice question.", "Next")
+			_show_guide("Heads up: in real battles each question is one turn. Answer right and your codimal attacks (keep a streak going for up to 2x damage!). Answer wrong and you miss your attack. The wild one hits back every turn, so knock its HP to 0 to catch it! Here's one more practice question.", "Next")
 		Step.PRACTICE_2:
 			_hide_guide()
 			_show_question(QuestionBank.TUTORIAL[1], "Practice question 2 of 2")
