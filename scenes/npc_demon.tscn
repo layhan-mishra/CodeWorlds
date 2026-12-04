@@ -1,24 +1,25 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://art/cutevalley/Character/Enemies/Demon/Demon_sprite_sheet.png" id="1_sheet"]
+[ext_resource type="Script" path="res://scripts/npc.gd" id="1_npc"]
+[ext_resource type="Texture2D" path="res://art/cutevalley/Character/Enemies/Demon/Demon_sprite_sheet.png" id="2_sheet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
 size = Vector2(10, 4)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
-atlas = ExtResource("1_sheet")
+atlas = ExtResource("2_sheet")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
-atlas = ExtResource("1_sheet")
+atlas = ExtResource("2_sheet")
 region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
-atlas = ExtResource("1_sheet")
+atlas = ExtResource("2_sheet")
 region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle3"]
-atlas = ExtResource("1_sheet")
+atlas = ExtResource("2_sheet")
 region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_npc"]
@@ -46,6 +47,13 @@ animations = [{
 
 [node name="Demon" type="StaticBody2D"]
 y_sort_enabled = true
+script = ExtResource("1_npc")
+npc_name = "Demon"
+name_color = Color(1, 0.4, 0.35, 1)
+greeting_lines = PackedStringArray("Well, well. A little human wandered all the way to the edge of the map. Brave. Or lost.", "I'm the Demon. I live in stack traces and feed on off-by-one errors. Every bug you ever shipped? Mine. I hid it where nobody looks.", "Most coders flee when I show up. The rest just stare at the screen and hope.")
+challenge_line = "Prove you can think like a real programmer. Battle me, if you dare."
+accept_line = "Ha! Finally, someone with nerve. Don't blink. You only get one try!"
+decline_line = "Running already? Typical. Come back when you've learned to debug."
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)
