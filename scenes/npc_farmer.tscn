@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/npc.gd" id="1_npc"]
+[ext_resource type="Texture2D" path="res://art/cutevalley/Character/NPCs/Farmer/farmer_sprite_sheet.png" id="2_sheet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(10, 4)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_npc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}]
+
+[node name="Farmer" type="StaticBody2D"]
+y_sort_enabled = true
+script = ExtResource("1_npc")
+npc_name = "Farmer"
+name_color = Color(0.95, 0.7, 0.3, 1)
+greeting_lines = PackedStringArray("Howdy there, traveler! Another fine day on the farm. Plant, water, harvest. Plant, water, harvest.", "Funny thing, folks tell me that's called a loop. I've been running for-loops with a hoe my whole life.", "Only trick is knowing when to stop. Forget that, and you're out in the field forever. Infinite loops grow no crops.")
+challenge_line = "My CodeMals were raised on honest, steady work. How about a friendly battle?"
+accept_line = "Now we're talking! Let's see who reaps the better answers."
+decline_line = "No rush, friend. Good code, like good corn, takes time to grow."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_npc")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -10)

@@ -40,6 +40,9 @@ func _input(event: InputEvent) -> void:
 		elif _overlay is CodimalMenu:
 			get_viewport().set_input_as_handled()
 			_overlay.close()
+	elif event.keycode == KEY_ESCAPE and _overlay != null and _overlay.name == "SoundSettingsOverlay":
+		get_viewport().set_input_as_handled()
+		_close_sound_settings()
 
 func _open_menu() -> void:
 	if _overlay != null or _in_tutorial or PlayerData.party.is_empty():
@@ -73,14 +76,106 @@ func _build_hud() -> void:
 	_hud = CanvasLayer.new()
 	_hud.layer = 4
 	add_child(_hud)
+
+	var box := HBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_END
+	box.add_theme_constant_override("separation", 6)
+	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	box.offset_left = -200
+	box.offset_top = 8
+	box.offset_right = -8
+	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_hud.add_child(box)
+
 	var b := Button.new()
 	b.text = "Codimals [Tab]"
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 11)
-	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	b.offset_left = -110
-	b.offset_top = 8
-	b.offset_right = -8
-	b.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	b.pressed.connect(_open_menu)
-	_hud.add_child(b)
+	box.add_child(b)
+
+	var settings_btn := Button.new()
+	var img := Image.load_from_file("res://assets/settings_icon.svg")
+	if img != null:
+		settings_btn.icon = ImageTexture.create_from_image(img)
+	else:
+		settings_btn.text = "⚙"
+	settings_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	settings_btn.expand_icon = true
+	settings_btn.custom_minimum_size = Vector2(24, 24)
+	settings_btn.tooltip_text = "Sound Settings"
+	settings_btn.focus_mode = Control.FOCUS_NONE
+	settings_btn.pressed.connect(_open_settings)
+	box.add_child(settings_btn)
+
+func _open_settings() -> void:
+	if _overlay != null or _in_tutorial:
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "SoundSettingsOverlay"
+	layer.layer = 10
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.55)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(backdrop)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.theme = UIUtil.small_theme()
+	layer.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(240, 0)
+	panel.add_theme_stylebox_override("panel", UIUtil.box_style(Color(0.11, 0.13, 0.18), Color(0.38, 0.45, 0.6), 14.0))
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var title := UIUtil.label("Sound Settings", 14)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+
+	var current_vol: float = 0.0 if AudioServer.is_bus_mute(0) else db_to_linear(AudioServer.get_bus_volume_db(0))
+	var vol_row := HBoxContainer.new()
+	vbox.add_child(vol_row)
+	var vol_name := UIUtil.label("Master Volume", 12)
+	vol_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vol_row.add_child(vol_name)
+	var vol_label := UIUtil.label("%d%%" % int(round(current_vol * 100)), 12)
+	vol_row.add_child(vol_label)
+
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.value = current_vol
+	slider.value_changed.connect(func(val: float) -> void:
+		AudioServer.set_bus_mute(0, val <= 0.001)
+		if val > 0.001:
+			AudioServer.set_bus_volume_db(0, linear_to_db(val))
+		vol_label.text = "%d%%" % int(round(val * 100))
+	)
+	vbox.add_child(slider)
+
+	var menu_btn := UIUtil.button("Return to Menu", func() -> void:
+		get_tree().change_scene_to_file("res://scenes/startup_menu.tscn")
+	)
+	vbox.add_child(menu_btn)
+
+	var quit_btn := UIUtil.button("Quit Game", func() -> void:
+		get_tree().quit()
+	)
+	vbox.add_child(quit_btn)
+
+	var close_btn := UIUtil.button("Close", _close_sound_settings)
+	vbox.add_child(close_btn)
+
+	_open_overlay(layer)
+
+func _close_sound_settings() -> void:
+	if _overlay != null and _overlay.name == "SoundSettingsOverlay":
+		_overlay.queue_free()
+		_close_overlay()

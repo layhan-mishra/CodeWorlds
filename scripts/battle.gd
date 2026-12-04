@@ -304,7 +304,7 @@ func _wait(seconds: float) -> void:
 
 func _show_fighter() -> void:
 	var c: Dictionary = _fighters[_active]
-	_player_sprite.texture = CodimalDB.back_tex(c["species"])
+	_player_sprite.texture = CodimalDB.front_tex(c["species"])
 	_player_sprite.position = PLAYER_HOME
 	_player_sprite.modulate = Color.WHITE
 	_refresh_player(false)
@@ -319,7 +319,7 @@ func _refresh_player(animate: bool) -> void:
 
 
 func _refresh_enemy(animate: bool) -> void:
-	_enemy_sprite.texture = CodimalDB.front_tex(_enemy["species"])
+	_enemy_sprite.texture = CodimalDB.back_tex(_enemy["species"])
 	var tag := "   (owned)" if PlayerData.owns(_enemy["species"]) else "   NEW!"
 	_enemy_info["name"].text = "%s   Lv %d%s" % [_enemy["species"], _enemy["level"], tag]
 	_enemy_info["hp"].text = "HP %d / %d" % [_enemy_hp, _enemy_max]

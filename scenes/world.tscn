@@ -4,6 +4,10 @@
 [ext_resource type="Script" uid="uid://c1a3ofbycfb2e" path="res://scripts/tall_grass.gd" id="2_grass"]
 [ext_resource type="PackedScene" uid="uid://dkl6jnb043lqi" path="res://scenes/player.tscn" id="2_k0juu"]
 [ext_resource type="PackedScene" uid="uid://bhoa2v0wtr7rm" path="res://scenes/level0.tscn" id="3_71j4m"]
+[ext_resource type="PackedScene" path="res://scenes/npc_alchemist.tscn" id="5_alch"]
+[ext_resource type="PackedScene" path="res://scenes/npc_farmer.tscn" id="6_farmer"]
+[ext_resource type="PackedScene" path="res://scenes/npc_mage.tscn" id="7_mage"]
+[ext_resource type="PackedScene" path="res://scenes/npc_demon.tscn" id="8_demon"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_grass"]
 size = Vector2(78, 104)
@@ -116,3 +120,15 @@ offset_top = 214.0
 offset_right = 1004.0
 offset_bottom = 256.0
 color = Color(0.15, 0.5, 0.2, 1)
+
+[node name="Alchemist" parent="." unique_id=885425861 instance=ExtResource("5_alch")]
+position = Vector2(300, 157)
+
+[node name="Farmer" parent="." unique_id=2143920178 instance=ExtResource("6_farmer")]
+position = Vector2(-1172, 32)
+
+[node name="Mage" parent="." unique_id=32439401 instance=ExtResource("7_mage")]
+position = Vector2(864, 808)
+
+[node name="Demon" parent="." unique_id=1093023828 instance=ExtResource("8_demon")]
+position = Vector2(-84, -1865)

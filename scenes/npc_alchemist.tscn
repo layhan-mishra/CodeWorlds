@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/npc.gd" id="1_npc"]
+[ext_resource type="Texture2D" path="res://art/cutevalley/Character/NPCs/Alchemist/alchemist_sprite_sheet.png" id="2_sheet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(10, 4)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_npc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}]
+
+[node name="Alchemist" type="StaticBody2D"]
+y_sort_enabled = true
+script = ExtResource("1_npc")
+npc_name = "Alchemist"
+name_color = Color(0.45, 0.75, 1, 1)
+greeting_lines = PackedStringArray("Careful where you step! That puddle is a failed experiment. I mixed my variables in the wrong order again.", "I'm the Alchemist. Everything is chemistry: combine the right ingredients and a few lines of Python can turn lead into gold.", "A bug is just an unstable reaction. Find what's reacting, fix it, and the whole mixture calms right down.")
+challenge_line = "My CodeMals are brewed from pure logic. Care to test your formula against mine in a battle?"
+accept_line = "Excellent! Goggles on. Let's see if your answers are as pure as my potions!"
+decline_line = "Wise to prepare. Come back when your brain is properly distilled."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_npc")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -10)
