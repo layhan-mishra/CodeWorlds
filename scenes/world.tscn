@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://dkl6jnb043lqi" path="res://scenes/player.tscn" id="2_k0juu"]
 [ext_resource type="PackedScene" uid="uid://bhoa2v0wtr7rm" path="res://scenes/level0.tscn" id="3_71j4m"]
 [ext_resource type="PackedScene" path="res://scenes/npc_alchemist.tscn" id="5_alch"]
+[ext_resource type="PackedScene" path="res://scenes/npc_farmer.tscn" id="6_farmer"]
+[ext_resource type="PackedScene" path="res://scenes/npc_mage.tscn" id="7_mage"]
+[ext_resource type="PackedScene" path="res://scenes/npc_demon.tscn" id="8_demon"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_grass"]
 size = Vector2(82, 78)
@@ -37,3 +40,12 @@ color = Color(0.15, 0.5, 0.2, 1)
 
 [node name="Alchemist" parent="." instance=ExtResource("5_alch")]
 position = Vector2(300, 157)
+
+[node name="Farmer" parent="." instance=ExtResource("6_farmer")]
+position = Vector2(120, 289)
+
+[node name="Mage" parent="." instance=ExtResource("7_mage")]
+position = Vector2(424, 193)
+
+[node name="Demon" parent="." instance=ExtResource("8_demon")]
+position = Vector2(424, 33)
