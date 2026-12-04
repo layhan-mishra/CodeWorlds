@@ -9,6 +9,7 @@ extends Control
 ##   - warns you if a question is too tall to fit on the 640x360 screen
 
 const SCREEN_MARGIN: int = 16   # same margins as the tutorial question screen
+const MAX_CHOICE_LENGTH: int = 35   # longer answers push the 2-column grid off-screen
 
 var _questions: Array[Dictionary] = []
 var _index: int = 0
@@ -68,6 +69,8 @@ func validate(q: Dictionary, number: int) -> Array[String]:
 		if seen.has(c):
 			p.append(tag + "duplicate choice \"%s\"" % c)
 		seen[c] = true
+		if str(c).length() > MAX_CHOICE_LENGTH:
+			p.append(tag + "choice is %d characters (max %d): \"%s\"" % [str(c).length(), MAX_CHOICE_LENGTH, c])
 	if q.has("answer"):
 		if typeof(q["answer"]) != TYPE_INT:
 			p.append(tag + "\"answer\" must be a number (the index of the right choice)")
@@ -79,9 +82,17 @@ func validate(q: Dictionary, number: int) -> Array[String]:
 	return p
 
 
-## The game's design height (360), not the window size.
+## The game's design size (640 x 360), not the window size.
 func screen_height() -> int:
 	return ProjectSettings.get_setting("display/window/size/viewport_height", 360)
+
+
+func screen_width() -> int:
+	return ProjectSettings.get_setting("display/window/size/viewport_width", 640)
+
+
+func _content_width() -> float:
+	return _box.get_combined_minimum_size().x + SCREEN_MARGIN * 2
 
 
 func _content_height() -> float:
@@ -138,7 +149,12 @@ func _measure_then_reset() -> void:
 func _update_fit_label() -> void:
 	var h := _content_height()
 	var screen_h := screen_height()
-	if h <= screen_h:
+	var w := _content_width()
+	if w > screen_width():
+		_fit_label.text = "TOO WIDE by %d px — shorten the answer choices" % (w - screen_width())
+		_fit_label.modulate = Color(1.0, 0.5, 0.5)
+		push_warning("Question %d is too wide by %d px" % [_index + 1, w - screen_width()])
+	elif h <= screen_h:
 		_fit_label.text = "Fits on screen (%d / %d px)" % [h, screen_h]
 		_fit_label.modulate = Color(0.6, 1.0, 0.6)
 	else:
