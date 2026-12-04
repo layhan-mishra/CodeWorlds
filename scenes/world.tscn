@@ -17,15 +17,7 @@ script = ExtResource("1_world")
 position = Vector2(230, 157)
 
 [node name="level0" parent="." unique_id=1798973177 instance=ExtResource("3_71j4m")]
-position = Vector2(400, 229)
-
-[node name="Background" type="ColorRect" parent="." unique_id=860513148]
-y_sort_enabled = true
-offset_left = -199.0
-offset_top = 559.0
-offset_right = 1081.0
-offset_bottom = 1279.0
-color = Color(0.45, 0.75, 0.4, 1)
+position = Vector2(220, 69)
 
 [node name="TallGrass" type="Area2D" parent="." unique_id=88300308]
 y_sort_enabled = true
