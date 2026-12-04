@@ -42,8 +42,8 @@ const TUTORIAL: Array[Dictionary] = [
 	},
 ]
 
-## Main game questions (the 10-20 battle questions) go here next.
-const QUESTIONS: Array[Dictionary] = []
+## Main battle questions: the 20 questions written in minigame.gd (Minigame.QA).
+const QUESTIONS: Array[Dictionary] = Minigame.QA
 
 
 ## Returns the question text with its code snippet (if any) appended.
