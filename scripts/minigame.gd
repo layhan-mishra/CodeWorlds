@@ -7,10 +7,10 @@ class_name Minigame
 ## and be allowed to collect a "codemal" (handled in battle.gd).
 ##
 ## Rules for writing questions:
-##   - Code snippets go in "code" (use \n for new lines), never inside "q".
-##   - A string can't contain its own kind of quote: use \" or wrap it in '...'.
-##   - Keep "code" to 4 lines or fewer so it fits on the 360 px screen.
-##   - Run scenes/question_tester.tscn (F6) after every change.
+##   -Code snippets go in "code" (use \n for new lines), never inside "q".
+##   -A string can't contain its own kind of quote: use \" or wrap it in '...'.
+##   -Keep "code" to 4 lines or fewer so it fits on the 360 px screen.
+##   -Run scenes/question_tester.tscn (F6) after every change.
 
 const QA : Array[Dictionary] = [
 	{
@@ -202,7 +202,7 @@ const QA : Array[Dictionary] = [
 
 
 	{
-		"topic": "classes_objects",
+		"topic": "classes & objects",
 		"difficulty": 2,
 		"q": "What does this print?",
 		"code": 'class Dog:\n    sound = "woof"\nd = Dog()\nprint(d.sound)',
@@ -218,24 +218,7 @@ const QA : Array[Dictionary] = [
 	},
 
 
-	{
-		"topic": "dictionaries",
-		"difficulty": 3,
-		"q": "What does this print?",
-		"code": 'ages = {"Sam": 12, "Mia": 15}\nprint(ages["Mia"])',
-		"choices": [
-			"12",
-			"Mia",
-			"Error",
-			"15",
-		],
-		"answer": 3,
-		"hint": "The key goes inside the [ ]. What value is paired with it?",
-		"explanation": "ages[\"Mia\"] looks up the key \"Mia\" and returns its paired value, 15.",
-	},
-
-
-	{
+		{
 		"topic": "init",
 		"difficulty": 2,
 		"q": "__init__() is a special method that runs when an object is created. Why do we use it?",
@@ -267,25 +250,89 @@ const QA : Array[Dictionary] = [
 	},
 
 
-
-## {},
-
-
-
-
-
-
-## {},
-
-
-
-## {},
-
-
-
-
+	{
+		"topic": "dictionaries",
+		"difficulty": 3,
+		"q": "What does this print?",
+		"code": 'ages = {"Sam": 12, "Mia": 15}\nprint(ages["Mia"])',
+		"choices": [
+			"12",
+			"Mia",
+			"Error",
+			"15",
+		],
+		"answer": 3,
+		"hint": "The key goes inside the [ ]. What value is paired with it?",
+		"explanation": "ages[\"Mia\"] looks up the key \"Mia\" and returns its paired value, 15.",
+	},
 
 
+
+
+	{
+		"topic": "tuples",
+		"difficulty": 3,
+		"q": "What happens when this code runs?",
+		"code": "point = (3, 4)\npoint[0] = 10",
+		"choices": [
+			"point becomes (10, 4)",
+			"point becomes (10,)",
+			"Nothing happens",
+			"Error: tuples can't be changed",
+		],
+		"answer": 3,
+		"hint": "Can a tuple be changed after it's made?",
+		"explanation": "Tuples are immutable: they can't be changed after they're created, so Python raises a TypeError.",
+	},
+
+
+
+	{
+		"topic": "sets",
+		"difficulty": 3,
+		"q": "What does this print?",
+		"code": "nums = {1, 2, 2, 3, 3, 3}\nprint(len(nums))",
+		"choices": [
+			"3",
+			"6",
+			"1",
+			"Error",
+		],
+		"answer": 0,
+		"hint": "What does a set do with duplicate values?",
+		"explanation": "Sets only keep unique values, so nums is {1, 2, 3} and its length is 3.",
+	},
+
+	{
+		"topic": "stacks & queues",
+		"difficulty": 3,
+		"q": "Which data structure works like a line at a store: first in, first out (FIFO)?",
+		"choices": [
+			"Stack",
+			"Queue",
+			"Set",
+			"Tuple",
+		],
+		"answer": 1,
+		"hint": "Who gets served first in a line?",
+		"explanation": "A queue is FIFO: the first item added is the first removed. A stack is LIFO, like a pile of plates.",
+	},
+
+	{
+		"topic": "inheritance",
+		"difficulty": 3,
+		"q": "Fill in the blank so Animal's __init__() runs too:",
+		"code": 'class Dog(Animal):\n    def __init__(self, name):\n        ____\n        self.sound = "woof"',
+		"choices": [
+			"Animal = name",
+			"self.Animal(name)",
+			"super().__init__(name)",
+			"import Animal",
+		],
+		"answer": 2,
+		"hint": "Which choice calls the parent class?",
+		"explanation": "super() is the parent class, so this runs Animal's __init__().",
+	},
 
 
 ]
