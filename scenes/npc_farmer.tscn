@@ -54,6 +54,10 @@ greeting_lines = PackedStringArray("Howdy there, traveler! Another fine day on t
 challenge_line = "My CodeMals were raised on honest, steady work. How about a friendly battle?"
 accept_line = "Now we're talking! Let's see who reaps the better answers."
 decline_line = "No rush, friend. Good code, like good corn, takes time to grow."
+trainer_id = "farmer"
+team = PackedStringArray("Pikisow", "Fairbuggle")
+level_bonus = 2
+min_level = 10
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)

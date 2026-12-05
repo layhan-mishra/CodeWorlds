@@ -12,6 +12,19 @@ const PARTY_MAX := 3
 static var party: Array = []
 static var pc: Array = []
 static var seen: Array = []
+static var defeated_npcs: Array = []   # trainer_ids of NPCs beaten at least once
+
+
+## Records a win against an NPC. Returns true if it's the first win.
+static func mark_npc_defeated(id: String) -> bool:
+	if defeated_npcs.has(id):
+		return false
+	defeated_npcs.append(id)
+	return true
+
+
+static func has_defeated(id: String) -> bool:
+	return defeated_npcs.has(id)
 
 
 static func new_codimal(species: String, level: int) -> Dictionary:

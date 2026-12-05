@@ -6,6 +6,7 @@ extends CanvasLayer
 ##     from 1x (1st hit) up to 2x (10th hit in a row and beyond).
 ##   - Wrong: no attack, and the streak resets.
 ## The wild codimal attacks back every turn. Knock it out to catch it (one per species).
+## NPC battles (setup_trainer) fight the NPC's whole team in order, with no catching.
 ## If your active codimal faints, the next one in the party jumps in.
 ## HP is fully restored after every battle, so current HP is never saved.
 
@@ -21,6 +22,15 @@ const BATTLE_BG := preload("res://art/pngSprites/battleScene/GrassBattleScene.pn
 const GOOD := Color(0.6, 1.0, 0.6)
 const BAD := Color(1.0, 0.55, 0.55)
 const HIT_RED := Color(1.0, 0.2, 0.2)
+const GOLD := Color(1.0, 0.82, 0.3)
+const TRAINER_XP_MULT := 1.5      # hidden XP bonus for NPC battles (never shown to the player)
+const NPC_IDS := ["alchemist", "farmer", "mage", "demon"]
+
+# --- NPC ("trainer") battles: set by setup_trainer() before the battle is added to the tree ---
+var _trainer_name := ""
+var _trainer_id := ""
+var _enemy_team: Array = []
+var _enemy_index := 0
 
 var _enemy: Dictionary
 var _enemy_hp := 0
@@ -51,6 +61,27 @@ var _run_button: Button
 var _result_box: VBoxContainer
 var _result_label: Label
 var _continue_button: Button
+var _achievement_label: Label
+
+
+## Turns this into an NPC battle. Call before adding the battle to the tree.
+## `team` is an Array of codimal Dictionaries (see Npc.build_team()), fought in order.
+func setup_trainer(npc_name: String, trainer_id: String, team: Array) -> void:
+	_trainer_name = npc_name
+	_trainer_id = trainer_id
+	_enemy_team = team
+	_enemy_index = 0
+
+
+func _is_trainer() -> bool:
+	return not _enemy_team.is_empty()
+
+
+## "The wild Darkmos" / "Alchemist's Darkmos".
+func _enemy_title() -> String:
+	if _is_trainer():
+		return "%s's %s" % [_trainer_name, _enemy["species"]]
+	return "The wild %s" % _enemy["species"]
 
 
 func _ready() -> void:
@@ -63,7 +94,11 @@ func _ready() -> void:
 	_show_fighter()
 	_refresh_enemy(false)
 	_update_streak_label()
-	_set_message("A wild %s (Lv %d) appeared!" % [_enemy["species"], _enemy["level"]])
+	if _is_trainer():
+		_set_message("The %s wants to battle! %s sends out %s (Lv %d)!"
+			% [_trainer_name, _trainer_name, _enemy["species"], _enemy["level"]])
+	else:
+		_set_message("A wild %s (Lv %d) appeared!" % [_enemy["species"], _enemy["level"]])
 	_next_question()
 
 
@@ -80,9 +115,14 @@ func _unhandled_input(event: InputEvent) -> void:
 # ------------------------------------------------------------------ Setup ------------------------------------------------------------
 
 func _spawn_enemy() -> void:
-	var species: String = CodimalDB.names().pick_random()
-	var level := clampi(PlayerData.strongest_level() + randi_range(-LEVEL_SPREAD, LEVEL_SPREAD), 1, CodimalDB.MAX_LEVEL)
-	_enemy = PlayerData.new_codimal(species, level)
+	if _is_trainer():
+		_enemy = _enemy_team[_enemy_index]
+	else:
+		var wild_species: String = CodimalDB.names().pick_random()
+		var wild_level := clampi(PlayerData.strongest_level() + randi_range(-LEVEL_SPREAD, LEVEL_SPREAD), 1, CodimalDB.MAX_LEVEL)
+		_enemy = PlayerData.new_codimal(wild_species, wild_level)
+	var species: String = _enemy["species"]
+	var level: int = _enemy["level"]
 	_enemy_max = CodimalDB.max_hp(species, level)
 	_enemy_hp = _enemy_max
 	PlayerData.mark_seen(species)
@@ -148,6 +188,10 @@ func _on_choice_pressed(index: int) -> void:
 	if index == answer:
 		await _player_attacks()
 		if _enemy_hp <= 0:
+			if _is_trainer() and _enemy_index < _enemy_team.size() - 1:
+				await _send_next_enemy()
+				_next_question()
+				return
 			await _win()
 			return
 	else:
@@ -183,7 +227,7 @@ func _player_attacks() -> void:
 
 func _enemy_attacks() -> void:
 	var dmg := _roll_damage(CodimalDB.attack(_enemy["species"], _enemy["level"]) * ENEMY_DAMAGE_SCALE)
-	_set_message("The wild %s attacks for %d damage!" % [_enemy["species"], dmg])
+	_set_message("%s attacks for %d damage!" % [_enemy_title(), dmg])
 	await _anim_attack(_enemy_sprite, ENEMY_HOME, Vector2(-1, 1), 10.0)
 	_hp[_active] = maxi(0, _hp[_active] - dmg)
 	_refresh_player(true)
@@ -210,22 +254,57 @@ func _swap_in_next() -> bool:
 	return true
 
 
+## Gives the active codimal XP for the enemy that just fainted. Returns the text to show.
+## NPC battles quietly give TRAINER_XP_MULT times the XP; only the final number is shown.
+func _award_xp() -> String:
+	var c: Dictionary = _fighters[_active]
+	if c["level"] >= CodimalDB.MAX_LEVEL:
+		return "%s is already at max level." % c["species"]
+	var xp := CodimalDB.xp_reward(_enemy["level"])
+	if _is_trainer():
+		xp = roundi(xp * TRAINER_XP_MULT)
+	var gained := PlayerData.grant_xp(c, xp)
+	var text := "%s gained %d XP." % [c["species"], xp]
+	if gained > 0:
+		text += " %s grew to Lv %d!" % [c["species"], c["level"]]
+		_refresh_player(false)
+	return text
+
+
+## NPC battle: the current enemy fainted and the NPC has more codimals left.
+func _send_next_enemy() -> void:
+	_set_message("%s fainted! %s" % [_enemy_title(), _award_xp()])
+	await _anim_faint(_enemy_sprite)
+	await _wait(1.2)
+	_enemy_index += 1
+	_spawn_enemy()
+	_enemy_sprite.position = ENEMY_HOME
+	_enemy_sprite.modulate = Color.WHITE
+	_refresh_enemy(false)
+	_set_message("%s sends out %s (Lv %d)!" % [_trainer_name, _enemy["species"], _enemy["level"]])
+	await _wait(1.0)
+
+
 func _win() -> void:
-	var species: String = _enemy["species"]
-	_set_message("The wild %s fainted!" % species)
+	_set_message("%s fainted!" % _enemy_title())
 	await _anim_faint(_enemy_sprite)
 
 	var lines := PackedStringArray()
-	var lead: Dictionary = _fighters[_active]
-	if lead["level"] >= CodimalDB.MAX_LEVEL:
-		lines.append("You won! %s is already at max level." % lead["species"])
-	else:
-		var xp := CodimalDB.xp_reward(_enemy["level"])
-		var gained := PlayerData.grant_xp(lead, xp)
-		lines.append("You won! %s gained %d XP." % [lead["species"], xp])
-		if gained > 0:
-			lines.append("%s grew to Lv %d!" % [lead["species"], lead["level"]])
+	var unlocked: Array = []
+	if _is_trainer():
+		var first_win := PlayerData.mark_npc_defeated(_trainer_id)
+		lines.append(("You defeated the %s! " if first_win else "You won the rematch against the %s! ") % _trainer_name
+			+ _award_xp())
+		if first_win:
+			if Achievements.unlock("beat_" + _trainer_id):
+				unlocked.append("beat_" + _trainer_id)
+			if NPC_IDS.all(func(id): return PlayerData.has_defeated(id)) and Achievements.unlock("beat_all_npcs"):
+				unlocked.append("beat_all_npcs")
+		_end("\n".join(lines), true, unlocked)
+		return
 
+	var species: String = _enemy["species"]
+	lines.append("You won! " + _award_xp())
 	if PlayerData.owns(species):
 		lines.append("You already have a %s, so it ran back into the grass." % species)
 	else:
@@ -233,20 +312,30 @@ func _win() -> void:
 		lines.append("You caught %s! %s" % [species,
 			"It joined your party." if where == "party" else "Your party is full, so it was sent to your PC."])
 		lines.append("Codex: %d / %d caught" % [PlayerData.caught_count(), CodimalDB.names().size()])
-	_end("\n".join(lines), true)
+		if PlayerData.caught_count() >= CodimalDB.names().size() and Achievements.unlock("catch_all"):
+			unlocked.append("catch_all")
+	_end("\n".join(lines), true, unlocked)
 
 
 func _on_run_pressed() -> void:
 	if _busy:
 		return
-	_end("You got away safely.", false)
+	if _is_trainer():
+		_end("You forfeited the battle against the %s. Come back when you're ready!" % _trainer_name, false)
+	else:
+		_end("You got away safely.", false)
 
 
-func _end(text: String, won: bool) -> void:
+func _end(text: String, won: bool, achievements: Array = []) -> void:
 	_busy = true
 	_won = won
 	_fight_box.visible = false
 	_result_label.text = text
+	var achievement_lines := PackedStringArray()
+	for id in achievements:
+		achievement_lines.append("Achievement unlocked: %s!" % Achievements.title(id))
+	_achievement_label.text = "\n".join(achievement_lines)
+	_achievement_label.visible = not achievements.is_empty()
 	_result_box.visible = true
 	_continue_button.grab_focus()
 
@@ -322,6 +411,8 @@ func _refresh_player(animate: bool) -> void:
 func _refresh_enemy(animate: bool) -> void:
 	_enemy_sprite.texture = CodimalDB.back_tex(_enemy["species"])
 	var tag := "   (owned)" if PlayerData.owns(_enemy["species"]) else "   NEW!"
+	if _is_trainer():
+		tag = "   (%d/%d)" % [_enemy_index + 1, _enemy_team.size()]
 	_enemy_info["name"].text = "%s   Lv %d%s" % [_enemy["species"], _enemy["level"], tag]
 	_enemy_info["hp"].text = "HP %d / %d" % [_enemy_hp, _enemy_max]
 	UIUtil.set_hp_bar(_enemy_info["bar"], _enemy_hp, _enemy_max, animate)
@@ -433,7 +524,7 @@ func _build_ui() -> void:
 	_streak_label = UIUtil.label("", 11, Color(1.0, 0.85, 0.4))
 	footer.add_child(_streak_label)
 
-	_run_button = UIUtil.button("Run", _on_run_pressed)
+	_run_button = UIUtil.button("Forfeit" if _is_trainer() else "Run", _on_run_pressed)
 	_run_button.add_theme_font_size_override("font_size", 11)
 	footer.add_child(_run_button)
 
@@ -445,6 +536,11 @@ func _build_ui() -> void:
 	_result_label = UIUtil.label("", 14)
 	_result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_box.add_child(_result_label)
+
+	_achievement_label = UIUtil.label("", 14, GOLD)
+	_achievement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_achievement_label.visible = false
+	_result_box.add_child(_achievement_label)
 
 	_continue_button = UIUtil.button("Continue", _on_continue_pressed)
 	_continue_button.size_flags_horizontal = Control.SIZE_SHRINK_END

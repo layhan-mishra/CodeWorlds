@@ -11,6 +11,11 @@ var _hud: CanvasLayer
 func _ready() -> void:
 	player.encountered.connect(_on_player_encountered)
 	_build_hud()
+	for npc in get_tree().get_nodes_in_group("trainer_npcs"):
+		npc.battle_requested.connect(_on_npc_battle_requested)
+	var arrows := NpcArrows.new()
+	arrows.player = player
+	_hud.add_child(arrows)
 	var parent := get_parent()
 	if parent != null and parent.has_signal("tutorial_finished"):
 		# Running inside tutorial.tscn: wait until the tutorial ends before the starter picker / menu.
@@ -66,6 +71,14 @@ func _on_player_encountered() -> void:
 	if _overlay != null or PlayerData.party.is_empty():
 		return
 	var battle := BATTLE_SCENE.instantiate()
+	battle.battle_finished.connect(_on_battle_finished)
+	_open_overlay(battle)
+
+func _on_npc_battle_requested(npc: Node) -> void:
+	if _overlay != null or PlayerData.party.is_empty():
+		return
+	var battle := BATTLE_SCENE.instantiate()
+	battle.setup_trainer(npc.npc_name, npc.trainer_id, npc.build_team())
 	battle.battle_finished.connect(_on_battle_finished)
 	_open_overlay(battle)
 

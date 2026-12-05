@@ -54,6 +54,10 @@ greeting_lines = PackedStringArray("Careful where you step! That puddle is a fai
 challenge_line = "My CodeMals are brewed from pure logic. Care to test your formula against mine in a battle?"
 accept_line = "Excellent! Goggles on. Let's see if your answers are as pure as my potions!"
 decline_line = "Wise to prepare. Come back when your brain is properly distilled."
+trainer_id = "alchemist"
+team = PackedStringArray("Darkmos")
+level_bonus = 0
+min_level = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)

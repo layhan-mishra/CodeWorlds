@@ -21,6 +21,12 @@ enum Stage { GREETING, CHALLENGE, ACCEPTED, DECLINED }
 @export var decline_line: String = "Come back when you're ready."
 @export var interact_radius: float = 28.0   # pixels; how close the player must be
 
+@export_group("Battle team")
+@export var trainer_id: String = ""            # e.g. "alchemist"; used for achievements + finder arrows
+@export var team: PackedStringArray = PackedStringArray()   # species, sent out in order
+@export var level_bonus: int = 0               # level = max(min_level, strongest party level + bonus)
+@export var min_level: int = 1
+
 var _player: Node = null
 var _in_range: bool = false
 var _talking: bool = false
@@ -39,8 +45,21 @@ var _decline_button: Button
 
 
 func _ready() -> void:
+	if not team.is_empty():
+		add_to_group("trainer_npcs")
 	_build_interact_area()
 	_build_prompt()
+
+
+## Fresh codimals for a battle, levelled against the player's current party.
+## The last one is the NPC's "ace" and is 1 level higher.
+func build_team() -> Array:
+	var base := maxi(min_level, PlayerData.strongest_level() + level_bonus)
+	var out: Array = []
+	for i in team.size():
+		var level := base + (1 if i == team.size() - 1 and team.size() > 1 else 0)
+		out.append(PlayerData.new_codimal(team[i], clampi(level, 1, CodimalDB.MAX_LEVEL)))
+	return out
 
 
 func _exit_tree() -> void:
