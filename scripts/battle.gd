@@ -15,8 +15,9 @@ const ENEMY_DAMAGE_SCALE := 0.5   # wild codimals hit at half their attack so fi
 const MAX_STREAK := 10            # streak at which the multiplier reaches 2x
 const LEVEL_SPREAD := 2           # wild level = your strongest party level +/- this
 const SPRITE_SIZE := Vector2(96, 96)
-const PLAYER_HOME := Vector2(56, 52)
-const ENEMY_HOME := Vector2(490, 6)
+const PLAYER_HOME := Vector2(66, 53)   # centred on the left dirt patch of GrassBattleScene
+const ENEMY_HOME := Vector2(488, 13)   # centred on the right dirt patch
+const BATTLE_BG := preload("res://art/pngSprites/battleScene/GrassBattleScene.png")
 const GOOD := Color(0.6, 1.0, 0.6)
 const BAD := Color(1.0, 0.55, 0.55)
 const HIT_RED := Color(1.0, 0.2, 0.2)
@@ -183,7 +184,7 @@ func _player_attacks() -> void:
 func _enemy_attacks() -> void:
 	var dmg := _roll_damage(CodimalDB.attack(_enemy["species"], _enemy["level"]) * ENEMY_DAMAGE_SCALE)
 	_set_message("The wild %s attacks for %d damage!" % [_enemy["species"], dmg])
-	await _anim_attack(_enemy_sprite, ENEMY_HOME, Vector2(-1, 1))
+	await _anim_attack(_enemy_sprite, ENEMY_HOME, Vector2(-1, 1), 10.0)
 	_hp[_active] = maxi(0, _hp[_active] - dmg)
 	_refresh_player(true)
 	await _anim_hit(_player_sprite, PLAYER_HOME, Vector2(-1, 0.4))
@@ -271,9 +272,9 @@ func _roll_damage(raw: float) -> int:
 # ------------------------------------------------------------------ "Animations" -----------------------------------------------------
 # The sprites are single frames, so attacks are a jump + lunge, and hits are a red flash + knockback.
 
-func _anim_attack(sprite: Control, home: Vector2, toward: Vector2) -> void:
+func _anim_attack(sprite: Control, home: Vector2, toward: Vector2, jump: float = 22.0) -> void:
 	var t := create_tween()
-	t.tween_property(sprite, "position", home + Vector2(0, -22), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(sprite, "position", home + Vector2(0, -jump), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(sprite, "position", home + toward * 12, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(sprite, "position", home, 0.12)
 	await t.finished
@@ -347,13 +348,19 @@ func _build_ui() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(bg)
 
-	# Simple "platforms" under each codimal.
-	for p in [[ENEMY_HOME + Vector2(-16, 84), 128.0], [PLAYER_HOME + Vector2(-16, 84), 128.0]]:
-		var plat := ColorRect.new()
-		plat.color = Color(0.16, 0.2, 0.3)
-		plat.position = p[0]
-		plat.size = Vector2(p[1], 12)
-		root.add_child(plat)
+	# Grass battlefield art (624x188), inset 8px to line up with the bottom panel's margins.
+	# Its dirt patches act as the platforms under each codimal.
+	var scene_art := TextureRect.new()
+	scene_art.texture = BATTLE_BG
+	scene_art.stretch_mode = TextureRect.STRETCH_SCALE
+	scene_art.anchor_left = 0.0
+	scene_art.anchor_right = 1.0
+	scene_art.offset_left = 8
+	scene_art.offset_right = -8
+	scene_art.offset_top = 8
+	scene_art.offset_bottom = 8 + BATTLE_BG.get_height()
+	scene_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(scene_art)
 
 	_enemy_sprite = UIUtil.sprite_rect(null, SPRITE_SIZE)
 	_enemy_sprite.position = ENEMY_HOME
@@ -362,8 +369,8 @@ func _build_ui() -> void:
 	_player_sprite.position = PLAYER_HOME
 	root.add_child(_player_sprite)
 
-	_enemy_info = _make_info(root, Vector2(270, 14), 200)
-	_player_info = _make_info(root, Vector2(180, 96), 200)
+	_enemy_info = _make_info(root, Vector2(250, 14), 200)
+	_player_info = _make_info(root, Vector2(210, 100), 200)
 
 	# Bottom panel: question + answers, or the end-of-battle result.
 	var panel := PanelContainer.new()
