@@ -243,6 +243,7 @@ func _open_settings() -> void:
 		save_status.visible = true
 	)
 	vbox.add_child(save_btn)
+	vbox.add_child(save_status)   # right under Save, so "Game saved!" appears next to the button pressed
 
 	var save_quit_btn := UIUtil.button("Save & Quit", func() -> void:
 		if SaveGame.save():
@@ -253,7 +254,6 @@ func _open_settings() -> void:
 			save_status.visible = true
 	)
 	vbox.add_child(save_quit_btn)
-	vbox.add_child(save_status)
 
 	var menu_btn := UIUtil.button("Return to Menu", func() -> void:
 		get_tree().change_scene_to_file("res://scenes/startup_menu.tscn")
