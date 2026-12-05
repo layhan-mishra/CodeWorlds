@@ -79,11 +79,68 @@ func _on_npc_battle_requested(npc: Node) -> void:
 		return
 	var battle := BATTLE_SCENE.instantiate()
 	battle.setup_trainer(npc.npc_name, npc.trainer_id, npc.build_team())
-	battle.battle_finished.connect(_on_battle_finished)
+	var had_beaten_all := Achievements.is_unlocked("beat_all_npcs")
+	battle.battle_finished.connect(func(won: bool) -> void:
+		_on_battle_finished(won)
+		# This battle was the one that beat the last of the 4 NPCs: show the "You won!" screen once.
+		if not had_beaten_all and Achievements.is_unlocked("beat_all_npcs"):
+			_show_victory()
+	)
 	_open_overlay(battle)
 
 func _on_battle_finished(_won: bool) -> void:
 	_close_overlay()
+
+## "You won!" screen, shown once when the player first beats all 4 NPCs. Continue goes back to the world.
+func _show_victory() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "VictoryOverlay"
+	layer.layer = 10
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.7)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(backdrop)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.theme = UIUtil.small_theme()
+	layer.add_child(center)
+
+	var gold := Color(1.0, 0.82, 0.3)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(320, 0)
+	panel.add_theme_stylebox_override("panel", UIUtil.box_style(Color(0.08, 0.08, 0.14, 0.98), gold, 18.0))
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+
+	var title := UIUtil.label("You won!", 28, gold)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+
+	var sub := UIUtil.label("You defeated the Alchemist, Farmer, Mage and Demon.", 12, Color(0.95, 0.88, 0.65))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(sub)
+
+	var body := UIUtil.label("You can continue to play to explore the world or complete your codimal collection.", 13)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(body)
+
+	var continue_btn := UIUtil.button("Continue", func() -> void:
+		layer.queue_free()
+		_close_overlay()
+	)
+	continue_btn.custom_minimum_size = Vector2(120, 0)
+	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(continue_btn)
+
+	_open_overlay(layer)
+	continue_btn.grab_focus()
 
 func _build_hud() -> void:
 	_hud = CanvasLayer.new()
