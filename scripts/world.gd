@@ -173,6 +173,29 @@ func _open_settings() -> void:
 	)
 	vbox.add_child(slider)
 
+	var save_status := UIUtil.label("", 11, Color(0.6, 1.0, 0.6))
+	save_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	save_status.visible = false
+
+	var save_btn := UIUtil.button("Save", func() -> void:
+		var ok := SaveGame.save()
+		save_status.text = "Game saved!" if ok else "Couldn't save the game."
+		save_status.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6) if ok else Color(1.0, 0.55, 0.55))
+		save_status.visible = true
+	)
+	vbox.add_child(save_btn)
+
+	var save_quit_btn := UIUtil.button("Save & Quit", func() -> void:
+		if SaveGame.save():
+			get_tree().quit()
+		else:
+			save_status.text = "Couldn't save the game, so it didn't quit."
+			save_status.add_theme_color_override("font_color", Color(1.0, 0.55, 0.55))
+			save_status.visible = true
+	)
+	vbox.add_child(save_quit_btn)
+	vbox.add_child(save_status)
+
 	var menu_btn := UIUtil.button("Return to Menu", func() -> void:
 		get_tree().change_scene_to_file("res://scenes/startup_menu.tscn")
 	)
