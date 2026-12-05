@@ -167,9 +167,9 @@ func _build_hud() -> void:
 	box.add_child(b)
 
 	var settings_btn := Button.new()
-	var img := Image.load_from_file("res://assets/settings_icon.svg")
-	if img != null:
-		settings_btn.icon = ImageTexture.create_from_image(img)
+	var icon := load("res://assets/settings_icon.svg") as Texture2D
+	if icon != null:
+		settings_btn.icon = icon
 	else:
 		settings_btn.text = "⚙"
 	settings_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER

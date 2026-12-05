@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/npc.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/Npc.gd" id="1_npc"]
 [ext_resource type="Texture2D" path="res://art/cutevalley/Character/Players/Mage/mage_sprite_sheet.png" id="2_sheet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
