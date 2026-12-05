@@ -1,7 +1,8 @@
 class_name PlayerData
 extends RefCounted
 ## The player's codimal collection: party (max 3), PC storage and Codex "seen" list.
-## Held in memory only for now: nothing is saved, so every launch starts fresh.
+## Saved to and loaded from disk by SaveGame (save_game.gd). If you add a new static var here,
+## add it to SaveGame.save() / load_game() / reset() too, or it won't survive a restart.
 ##
 ## A codimal is a plain Dictionary: {"species": String, "level": int, "xp": int}.
 ## Rule: the player owns at most ONE codimal per species (party + PC combined).
@@ -12,6 +13,19 @@ const PARTY_MAX := 3
 static var party: Array = []
 static var pc: Array = []
 static var seen: Array = []
+static var defeated_npcs: Array = []   # trainer_ids of NPCs beaten at least once
+
+
+## Records a win against an NPC. Returns true if it's the first win.
+static func mark_npc_defeated(id: String) -> bool:
+	if defeated_npcs.has(id):
+		return false
+	defeated_npcs.append(id)
+	return true
+
+
+static func has_defeated(id: String) -> bool:
+	return defeated_npcs.has(id)
 
 
 static func new_codimal(species: String, level: int) -> Dictionary:

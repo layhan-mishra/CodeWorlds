@@ -54,6 +54,10 @@ greeting_lines = PackedStringArray("Ah. You found my quiet corner. Few wanderers
 challenge_line = "Your journey has sharpened your mind. Shall we duel with logic and spellcraft?"
 accept_line = "So be it. Focus your thoughts. The spell begins now."
 decline_line = "Patience is also a form of power. Return when your mind is ready."
+trainer_id = "mage"
+team = PackedStringArray("Wanda", "Roinhart")
+level_bonus = 2
+min_level = 10
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)

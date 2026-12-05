@@ -54,6 +54,10 @@ greeting_lines = PackedStringArray("Well, well. A little human wandered all the 
 challenge_line = "Prove you can think like a real programmer. Battle me, if you dare."
 accept_line = "Ha! Finally, someone with nerve. Don't blink. You only get one try!"
 decline_line = "Running already? Typical. Come back when you've learned to debug."
+trainer_id = "demon"
+team = PackedStringArray("Kobodyeus", "Watto", "Orbidious")
+level_bonus = 4
+min_level = 18
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -2)

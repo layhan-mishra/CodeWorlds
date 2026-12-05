@@ -17,6 +17,7 @@ extends Control
 @onready var credits_back_button: Button = $CenterContainer/CreditsBox/BackButton
 
 func _ready() -> void:
+	Music.play(self, Music.MENU)
 	start_button.pressed.connect(_on_start_pressed)
 	options_button.pressed.connect(_show_options)
 	credits_button.pressed.connect(_show_credits)
@@ -30,6 +31,16 @@ func _ready() -> void:
 	volume_slider.value = current_vol
 	_update_volume_label(current_vol)
 	volume_slider.value_changed.connect(_on_volume_changed)
+
+	# With a save (or unsaved progress from this session): "Continue" + "New Game".
+	if SaveGame.has_save() or SaveGame.has_progress():
+		start_button.text = "Continue"
+		var new_game_button := Button.new()
+		new_game_button.text = "New Game"
+		new_game_button.custom_minimum_size = start_button.custom_minimum_size
+		new_game_button.pressed.connect(_on_new_game_pressed)
+		main_box.add_child(new_game_button)
+		main_box.move_child(new_game_button, start_button.get_index() + 1)
 
 	_show_panel(main_box)
 	start_button.grab_focus()
@@ -66,11 +77,28 @@ func _update_volume_label(val: float) -> void:
 	volume_label.text = "%d%%" % int(round(val * 100))
 
 func _on_start_pressed() -> void:
-	# Nothing is saved yet, so a player with no codimals is new and gets the tutorial.
-	if PlayerData.party.is_empty() and PlayerData.pc.is_empty():
-		get_tree().change_scene_to_file("res://scenes/tutorial.tscn")
-	else:
+	# Progress already in memory (came back from the world) wins over the file, so nothing unsaved is lost.
+	if not SaveGame.has_progress():
+		SaveGame.load_game()
+	# Still no codimals: a new player, who gets the tutorial.
+	if SaveGame.has_progress():
 		get_tree().change_scene_to_file("res://scenes/world.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/tutorial.tscn")
+
+func _on_new_game_pressed() -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "New Game"
+	dialog.dialog_text = "Start a new game?\nThis erases your saved progress."
+	dialog.ok_button_text = "Erase & Start"
+	dialog.confirmed.connect(func() -> void:
+		SaveGame.reset()
+		SaveGame.delete_save()
+		get_tree().change_scene_to_file("res://scenes/tutorial.tscn")
+	)
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered()
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()

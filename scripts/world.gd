@@ -9,8 +9,14 @@ var _in_tutorial := false
 var _hud: CanvasLayer
 
 func _ready() -> void:
+	Music.play(self, Music.ROAM)
 	player.encountered.connect(_on_player_encountered)
 	_build_hud()
+	for npc in get_tree().get_nodes_in_group("trainer_npcs"):
+		npc.battle_requested.connect(_on_npc_battle_requested)
+	var arrows := NpcArrows.new()
+	arrows.player = player
+	_hud.add_child(arrows)
 	var parent := get_parent()
 	if parent != null and parent.has_signal("tutorial_finished"):
 		# Running inside tutorial.tscn: wait until the tutorial ends before the starter picker / menu.
@@ -69,8 +75,74 @@ func _on_player_encountered() -> void:
 	battle.battle_finished.connect(_on_battle_finished)
 	_open_overlay(battle)
 
+func _on_npc_battle_requested(npc: Node) -> void:
+	if _overlay != null or PlayerData.party.is_empty():
+		return
+	var battle := BATTLE_SCENE.instantiate()
+	battle.setup_trainer(npc.npc_name, npc.trainer_id, npc.build_team())
+	var had_beaten_all := Achievements.is_unlocked("beat_all_npcs")
+	battle.battle_finished.connect(func(won: bool) -> void:
+		_on_battle_finished(won)
+		# This battle was the one that beat the last of the 4 NPCs: show the "You won!" screen once.
+		if not had_beaten_all and Achievements.is_unlocked("beat_all_npcs"):
+			_show_victory()
+	)
+	_open_overlay(battle)
+
 func _on_battle_finished(_won: bool) -> void:
 	_close_overlay()
+	Music.play(self, Music.ROAM)
+
+## "You won!" screen, shown once when the player first beats all 4 NPCs. Continue goes back to the world.
+func _show_victory() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "VictoryOverlay"
+	layer.layer = 10
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.7)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(backdrop)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.theme = UIUtil.small_theme()
+	layer.add_child(center)
+
+	var gold := Color(1.0, 0.82, 0.3)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(320, 0)
+	panel.add_theme_stylebox_override("panel", UIUtil.box_style(Color(0.08, 0.08, 0.14, 0.98), gold, 18.0))
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+
+	var title := UIUtil.label("You won!", 28, gold)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+
+	var sub := UIUtil.label("You defeated the Alchemist, Farmer, Mage and Demon.", 12, Color(0.95, 0.88, 0.65))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(sub)
+
+	var body := UIUtil.label("You can continue to play to explore the world or complete your codimal collection.", 13)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(body)
+
+	var continue_btn := UIUtil.button("Continue", func() -> void:
+		layer.queue_free()
+		_close_overlay()
+	)
+	continue_btn.custom_minimum_size = Vector2(120, 0)
+	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(continue_btn)
+
+	_open_overlay(layer)
+	continue_btn.grab_focus()
 
 func _build_hud() -> void:
 	_hud = CanvasLayer.new()
@@ -159,6 +231,29 @@ func _open_settings() -> void:
 		vol_label.text = "%d%%" % int(round(val * 100))
 	)
 	vbox.add_child(slider)
+
+	var save_status := UIUtil.label("", 11, Color(0.6, 1.0, 0.6))
+	save_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	save_status.visible = false
+
+	var save_btn := UIUtil.button("Save", func() -> void:
+		var ok := SaveGame.save()
+		save_status.text = "Game saved!" if ok else "Couldn't save the game."
+		save_status.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6) if ok else Color(1.0, 0.55, 0.55))
+		save_status.visible = true
+	)
+	vbox.add_child(save_btn)
+	vbox.add_child(save_status)   # right under Save, so "Game saved!" appears next to the button pressed
+
+	var save_quit_btn := UIUtil.button("Save & Quit", func() -> void:
+		if SaveGame.save():
+			get_tree().quit()
+		else:
+			save_status.text = "Couldn't save the game, so it didn't quit."
+			save_status.add_theme_color_override("font_color", Color(1.0, 0.55, 0.55))
+			save_status.visible = true
+	)
+	vbox.add_child(save_quit_btn)
 
 	var menu_btn := UIUtil.button("Return to Menu", func() -> void:
 		get_tree().change_scene_to_file("res://scenes/startup_menu.tscn")

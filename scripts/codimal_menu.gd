@@ -4,16 +4,19 @@ extends CanvasLayer
 ##   Party - your (up to) 3 battling codimals. Reorder the lead or send one to the PC.
 ##   PC    - every other codimal you've caught. Add to the party or swap with a party member.
 ##   Codex - progress toward catching all species (caught / seen / unknown).
-## world.gd opens it (Tab key or the HUD button). Tab/Esc/Close closes it; keys 1-3 jump between tabs.
+##   Achievements - every achievement; unlocked ones are highlighted in gold.
+## world.gd opens it (Tab key or the HUD button). Tab/Esc/Close closes it; keys 1-4 jump between tabs.
 
 signal closed
 
 const CARD_SPRITE := Vector2(64, 64)
+const GOLD := Color(1.0, 0.82, 0.3)
 
 var _tabs: TabContainer
 var _party_tab: VBoxContainer
 var _pc_tab: HBoxContainer
 var _codex_tab: VBoxContainer
+var _achievements_tab: VBoxContainer
 var _pc_selected := 0
 var _closing := false
 
@@ -46,7 +49,7 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	box.add_child(header)
 	header.add_child(UIUtil.label("Codimals", 15, Color(0.5, 0.8, 1.0)))
-	var hint := UIUtil.label("   1 Party  ·  2 PC  ·  3 Codex  ·  Tab / Esc to close", 10, Color(0.6, 0.6, 0.7))
+	var hint := UIUtil.label("   1 Party  ·  2 PC  ·  3 Codex  ·  4 Achievements  ·  Tab / Esc to close", 10, Color(0.6, 0.6, 0.7))
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(hint)
 	var close_button := UIUtil.button("Close", close)
@@ -66,6 +69,9 @@ func _ready() -> void:
 	_codex_tab = VBoxContainer.new()
 	_codex_tab.name = "Codex"
 	_tabs.add_child(_codex_tab)
+	_achievements_tab = VBoxContainer.new()
+	_achievements_tab.name = "Achievements"
+	_tabs.add_child(_achievements_tab)
 
 	refresh()
 	_tabs.get_tab_bar().grab_focus()   # arrow keys switch tabs right away
@@ -78,7 +84,7 @@ func _input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			close()
-		KEY_1, KEY_2, KEY_3:
+		KEY_1, KEY_2, KEY_3, KEY_4:
 			get_viewport().set_input_as_handled()
 			_tabs.current_tab = event.keycode - KEY_1
 
@@ -95,6 +101,7 @@ func refresh() -> void:
 	_build_party()
 	_build_pc()
 	_build_codex()
+	_build_achievements()
 
 
 func _clear(node: Node) -> void:
@@ -316,3 +323,39 @@ func _empty_card() -> PanelContainer:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	panel.add_child(l)
 	return panel
+
+
+# ------------------------------------------------------------------ Achievements -----------------------------------------------------
+
+func _build_achievements() -> void:
+	_clear(_achievements_tab)
+	var total := Achievements.LIST.size()
+	var done := 0
+	for a in Achievements.LIST:
+		if Achievements.is_unlocked(a["id"]):
+			done += 1
+	_achievements_tab.add_child(UIUtil.label("Unlocked %d / %d" % [done, total], 13, GOLD))
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_achievements_tab.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	scroll.add_child(list)
+
+	for a in Achievements.LIST:
+		var is_done := Achievements.is_unlocked(a["id"])
+		var row := PanelContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_stylebox_override("panel", UIUtil.box_style(Color(0.05, 0.05, 0.1),
+			GOLD if is_done else Color(0.3, 0.3, 0.4), 6))
+		list.add_child(row)
+		var h := HBoxContainer.new()
+		row.add_child(h)
+		var title := UIUtil.label(a["title"], 12, GOLD if is_done else Color(0.65, 0.65, 0.75))
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(title)
+		h.add_child(UIUtil.label(a["desc"], 10, Color(0.95, 0.88, 0.65) if is_done else Color(0.5, 0.5, 0.6)))
+		h.add_child(UIUtil.label("   Unlocked" if is_done else "   Locked", 10, GOLD if is_done else Color(0.45, 0.45, 0.55)))
