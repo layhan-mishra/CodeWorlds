@@ -1,7 +1,8 @@
 class_name PlayerData
 extends RefCounted
 ## The player's codimal collection: party (max 3), PC storage and Codex "seen" list.
-## Held in memory only for now: nothing is saved, so every launch starts fresh.
+## Saved to and loaded from disk by SaveGame (save_game.gd). If you add a new static var here,
+## add it to SaveGame.save() / load_game() / reset() too, or it won't survive a restart.
 ##
 ## A codimal is a plain Dictionary: {"species": String, "level": int, "xp": int}.
 ## Rule: the player owns at most ONE codimal per species (party + PC combined).

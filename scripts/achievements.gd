@@ -1,7 +1,8 @@
 class_name Achievements
 extends RefCounted
 ## Achievement list + which ones the player has unlocked.
-## Held in memory only (like PlayerData): every launch starts fresh.
+## `unlocked` is saved to and loaded from disk by SaveGame (save_game.gd), along with PlayerData.
+## If you add more achievement state, add it to SaveGame.save() / load_game() / reset() too.
 ##
 ## battle.gd unlocks them; the Achievements tab in codimal_menu.gd lists them.
 

@@ -277,8 +277,11 @@ func _send_next_enemy() -> void:
 	_set_message("%s fainted! %s" % [_enemy_title(), _award_xp()])
 	await _anim_faint(_enemy_sprite)
 	await _wait(1.2)
+	var old_difficulty := _max_difficulty()
 	_enemy_index += 1
 	_spawn_enemy()
+	if _max_difficulty() != old_difficulty:
+		_pool.clear()   # new enemy is in a different difficulty band: _next_question() rebuilds the pool
 	_enemy_sprite.position = ENEMY_HOME
 	_enemy_sprite.modulate = Color.WHITE
 	_refresh_enemy(false)

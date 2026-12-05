@@ -3,15 +3,16 @@ extends StaticBody2D
 ##
 ## Walk close -> "Press ENTER to talk" appears -> press Enter to chat.
 ## After the greeting lines the NPC offers a battle: "Battle!" or "Not yet".
-## The battle itself is NOT built yet: accepting only emits `battle_requested`,
-## so whoever builds battles later just connects to that signal.
+## Accepting emits `battle_requested`; world.gd listens and starts a battle against `team`
+## (see build_team()). If the player has no codimals yet (e.g. mid-tutorial), the NPC says
+## `no_codimals_line` instead and no battle starts.
 ##
 ## All the text lives in the Inspector (select the NPC's root node in
 ## npc_*.tscn), so each character gets different dialogue with no code changes.
 
 signal battle_requested(npc: Node)
 
-enum Stage { GREETING, CHALLENGE, ACCEPTED, DECLINED }
+enum Stage { GREETING, CHALLENGE, ACCEPTED, DECLINED, NO_CODIMALS }
 
 @export var npc_name: String = "Stranger"
 @export var name_color: Color = Color(0.5, 0.8, 1.0)
@@ -19,6 +20,7 @@ enum Stage { GREETING, CHALLENGE, ACCEPTED, DECLINED }
 @export var challenge_line: String = "Care to test your skills in a battle?"
 @export var accept_line: String = "Let's do this!"
 @export var decline_line: String = "Come back when you're ready."
+@export var no_codimals_line: String = "You don't have any codimals yet! Come back once you've got one."
 @export var interact_radius: float = 28.0   # pixels; how close the player must be
 
 @export_group("Battle team")
@@ -140,7 +142,8 @@ func _show_current() -> void:
 		Stage.ACCEPTED:
 			var text := accept_line
 			if battle_requested.get_connections().is_empty():
-				text += "\n\n(Battles aren't built yet, so nothing happens after this.)"
+				# Only happens if this NPC is placed in a scene other than world.tscn.
+				text += "\n\n(Nothing is listening for this NPC's battle here, so no battle starts.)"
 			_text_label.text = text
 			_next_button.text = "Okay"
 			_next_button.visible = true
@@ -148,6 +151,11 @@ func _show_current() -> void:
 		Stage.DECLINED:
 			_text_label.text = decline_line
 			_next_button.text = "Bye"
+			_next_button.visible = true
+			_next_button.grab_focus.call_deferred()
+		Stage.NO_CODIMALS:
+			_text_label.text = no_codimals_line
+			_next_button.text = "Okay"
 			_next_button.visible = true
 			_next_button.grab_focus.call_deferred()
 
@@ -164,12 +172,13 @@ func _on_next_pressed() -> void:
 			_show_current()
 		Stage.ACCEPTED:
 			_end_dialog(true)
-		Stage.DECLINED:
+		Stage.DECLINED, Stage.NO_CODIMALS:
 			_end_dialog(false)
 
 
 func _on_battle_pressed() -> void:
-	_stage = Stage.ACCEPTED
+	# No codimals yet (e.g. during the tutorial): explain instead of silently not starting a battle.
+	_stage = Stage.NO_CODIMALS if PlayerData.party.is_empty() else Stage.ACCEPTED
 	_show_current()
 
 
