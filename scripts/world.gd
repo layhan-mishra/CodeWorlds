@@ -9,6 +9,7 @@ var _in_tutorial := false
 var _hud: CanvasLayer
 
 func _ready() -> void:
+	Music.play(self, Music.ROAM)
 	player.encountered.connect(_on_player_encountered)
 	_build_hud()
 	for npc in get_tree().get_nodes_in_group("trainer_npcs"):
@@ -90,6 +91,7 @@ func _on_npc_battle_requested(npc: Node) -> void:
 
 func _on_battle_finished(_won: bool) -> void:
 	_close_overlay()
+	Music.play(self, Music.ROAM)
 
 ## "You won!" screen, shown once when the player first beats all 4 NPCs. Continue goes back to the world.
 func _show_victory() -> void:

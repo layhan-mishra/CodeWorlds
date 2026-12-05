@@ -86,6 +86,7 @@ func _enemy_title() -> String:
 
 func _ready() -> void:
 	layer = 10
+	Music.play(self, Music.DEMON if _trainer_id == "demon" else Music.FIGHT)
 	_fighters = PlayerData.party.duplicate()
 	for c in _fighters:
 		_hp.append(CodimalDB.max_hp(c["species"], c["level"]))

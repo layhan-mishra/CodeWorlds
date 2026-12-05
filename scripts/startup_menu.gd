@@ -17,6 +17,7 @@ extends Control
 @onready var credits_back_button: Button = $CenterContainer/CreditsBox/BackButton
 
 func _ready() -> void:
+	Music.play(self, Music.MENU)
 	start_button.pressed.connect(_on_start_pressed)
 	options_button.pressed.connect(_show_options)
 	credits_button.pressed.connect(_show_credits)
